@@ -1,0 +1,17 @@
+# Railway-specific Dockerfile for SimpleX SMP Server
+# Uses the official image as base, configures for Railway environment
+#
+# NOTE: Railway assigns a random PORT. SMP protocol expects port 5223.
+# This may not work correctly on Railway due to TCP proxy limitations.
+
+FROM simplexchat/smp-server:latest
+
+# Railway provides PORT env var, but SMP server uses 5223 internally
+# The ADDR must be set to your Railway-provided domain
+ENV WEB_MANUAL=1
+
+# Expose SMP port
+EXPOSE 5223
+
+# Data volumes
+VOLUME ["/etc/opt/simplex", "/var/opt/simplex"]

@@ -1,0 +1,16 @@
+# Railway deployment configuration for SimpleX SMP Server
+# 
+# NOTE: Railway may not fully support raw TCP protocols on custom ports.
+# SMP uses a custom protocol on port 5223 (not HTTP).
+# Test thoroughly before relying on this for production.
+#
+# A dedicated VPS is recommended over Railway for SMP servers.
+
+[build]
+dockerfilePath = "Dockerfile.railway"
+
+[deploy]
+healthcheckPath = ""
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

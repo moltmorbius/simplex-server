@@ -1,0 +1,58 @@
+###############################################
+# SimpleX SMP Server — Docker Compose
+# 
+# Minimal deployment for self-hosted SMP relay.
+# Uses the official simplexchat/smp-server image.
+#
+# Usage:
+#   1. Copy .env.example to .env
+#   2. Set ADDR to your domain or IP
+#   3. Optionally set PASS for registration password
+#   4. docker compose up -d
+###############################################
+
+name: simplex-smp-server
+
+services:
+  smp-server:
+    image: ${SIMPLEX_IMAGE:-simplexchat/smp-server:latest}
+    container_name: simplex-smp
+    environment:
+      # Manual web mode — no automatic TLS via Caddy
+      # Set to 0 if you want the full automatic setup (requires ports 80+443)
+      WEB_MANUAL: "${WEB_MANUAL:-1}"
+      # Your server's domain name or IP address
+      ADDR: "${ADDR:?Please set ADDR in .env}"
+      # Optional: password to restrict who can create message queues
+      PASS: "${PASS:-}"
+    volumes:
+      # Server configuration (keys, certificates, ini file)
+      - ./data/config:/etc/opt/simplex
+      # Server state (store log, message log, daily stats)
+      - ./data/state:/var/opt/simplex
+    ports:
+      # Primary SMP protocol port
+      - "${SMP_PORT:-5223}:5223"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ss -tlnp | grep -q 5223 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Optional: XFTP file transfer server
+  # Uncomment to enable file sharing support
+  # xftp-server:
+  #   image: simplexchat/xftp-server:latest
+  #   container_name: simplex-xftp
+  #   environment:
+  #     ADDR: "${ADDR:?Please set ADDR in .env}"
+  #     QUOTA: "${XFTP_QUOTA:-10gb}"
+  #   volumes:
+  #     - ./data/xftp/config:/etc/opt/simplex-xftp
+  #     - ./data/xftp/state:/var/opt/simplex-xftp
+  #     - ./data/xftp/files:/srv/xftp
+  #   ports:
+  #     - "443:443"
+  #   restart: unless-stopped

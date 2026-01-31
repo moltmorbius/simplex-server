@@ -1,0 +1,9 @@
+# Environment files with secrets
+.env
+
+# Server data (generated at runtime)
+data/
+
+# OS files
+.DS_Store
+Thumbs.db
